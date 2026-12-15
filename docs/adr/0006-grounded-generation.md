@@ -1,6 +1,6 @@
 # 0006 — Grounded generation: three refusal layers, checked citations, judged groundedness
 
-- Status: Proposed
+- Status: Accepted (2026-12-15)
 - Date: 2026-11-23
 - Milestone: 2
 
@@ -135,6 +135,25 @@ meaningful rate is not used, whatever its other numbers.
   selection: evals run while aider is idle, and the candidates above are
   measured against it later.
 
+### 7. The baseline's result, and what must happen before users (owner, 2026-12-15)
+
+- Baseline, run v2 (docs/eval/results/2026-11-25-index=0.1-gen-qwen-coder-14b-p2.md):
+  groundedness 100 of 115 kept statements (87%), partly 8, not 7; attribution
+  errors 4 of 115. Refusals: 5 of 38 answerable questions refused, 1 of 7
+  unanswerable questions answered, 3 of 3 must-refuse questions refused.
+- The owner judges 4 attribution errors in 115 a meaningful rate. Under the
+  ship rule, this generator as run does not serve anyone outside the owner's
+  test group. It stays the development baseline for the clients and the API.
+- The largest cause found in review is the generator citing the MP's question
+  as if it were the reply. Fixing that (question chunks not citable, or
+  labelled) gets its own ADR and a new measured run.
+- ADR 0002 places two things at the end of Milestone 2: the comparison of local
+  candidates with one hosted model (its decision 4) and the choice of where user
+  traffic is served (its decision 5). Both move to before Milestone 3's user
+  builds. ADR 0002 already keeps everything on VYRA until users exist, and
+  Milestone 3 is when users arrive. Only the timing changes; ADR 0002's options
+  and criteria stand.
+
 ## Consequences
 
 - The harness grows a generation step beside retrieval, in `eval/`, with
@@ -157,4 +176,5 @@ meaningful rate is not used, whatever its other numbers.
 - Chunks per record and context size per candidate.
 - Whether each candidate's endpoint enforces a JSON schema.
 - The floor, once there are more negative questions.
-- Which local models and which hosted model.
+- Which local models and which hosted model: decided before Milestone 3's
+  user builds (decision 7).
