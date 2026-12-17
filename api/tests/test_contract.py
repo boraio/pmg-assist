@@ -213,3 +213,30 @@ def test_unhandled_error_is_500_problem_without_detail():
     body = problem_ok(r, 500, "internal_error")
     assert "secret" not in r.text
     assert "detail" not in body
+
+
+# ------------------------------------------------------------ nullable objects written inline (ADR 0007)
+
+INLINE_COPIES = [
+    ("Record", "committee", "Committee"),
+    ("Record", "ministry", "MinistryAtDate"),
+    ("Quote", "speaker", "Person"),
+]
+
+
+@pytest.mark.parametrize(("owner", "field", "component"), INLINE_COPIES)
+def test_inline_nullable_copy_matches_component(owner, field, component):
+    inline = SPEC["components"]["schemas"][owner]["properties"][field]
+    original = SPEC["components"]["schemas"][component]
+    assert inline["type"] == ["object", "null"]
+    assert original["type"] == "object"
+    assert inline["required"] == original["required"]
+    assert inline["properties"] == original["properties"]
+
+
+@pytest.mark.parametrize(("owner", "field"), [(owner, field) for owner, field, _ in INLINE_COPIES])
+def test_inline_nullable_field_accepts_null_and_rejects_a_bad_object(owner, field):
+    schema = {"$ref": f"urn:spec#/components/schemas/{owner}/properties/{field}"}
+    v = Draft202012Validator(schema, registry=REGISTRY, format_checker=FormatChecker())
+    assert v.is_valid(None)
+    assert not v.is_valid({})
