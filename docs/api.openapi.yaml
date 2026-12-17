@@ -305,13 +305,30 @@ components:
         publisher:
           $ref: '#/components/schemas/Publisher'
         committee:
-          oneOf:
-            - $ref: '#/components/schemas/Committee'
-            - type: 'null'
+          description: |
+            A Committee, or null. Written inline, not as oneOf [$ref, null], because
+            Swift OpenAPI Generator drops that form (ADR 0007). A contract test keeps
+            this copy identical to the Committee schema.
+          type: [object, 'null']
+          required: [name]
+          properties:
+            name:
+              type: string
         ministry:
-          oneOf:
-            - $ref: '#/components/schemas/MinistryAtDate'
-            - type: 'null'
+          description: |
+            A MinistryAtDate, or null: the ministry responsible for this record's
+            subject on `as_of`, per pmg-assist's date-aware portfolio mapping. Derived
+            by pmg-assist, not stated by PMG; clients label it accordingly. Written
+            inline for the Swift generator (ADR 0007); a contract test keeps this copy
+            identical to the MinistryAtDate schema.
+          type: [object, 'null']
+          required: [name, as_of]
+          properties:
+            name:
+              type: string
+            as_of:
+              type: string
+              format: date
         participants:
           type: array
           description: People listed as participants in the record, with roles as recorded at the time.
@@ -375,10 +392,18 @@ components:
           description: |
             Set only when the retrieved text itself attributes these words to
             this person. Null when the record does not name the speaker of this
-            passage; clients then show no speaker.
-          oneOf:
-            - $ref: '#/components/schemas/Person'
-            - type: 'null'
+            passage; clients then show no speaker. A Person, or null, written inline
+            for the Swift generator (ADR 0007); a contract test keeps this copy
+            identical to the Person schema.
+          type: [object, 'null']
+          required: [name]
+          properties:
+            name:
+              type: string
+              description: Name exactly as it appears in the record.
+            role_as_recorded:
+              type: [string, 'null']
+              description: Role as stated in the record at the time, e.g. "Minister" or "Chairperson". Not today's role.
 
     Refusal:
       type: object
