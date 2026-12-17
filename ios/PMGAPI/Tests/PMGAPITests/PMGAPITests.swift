@@ -5,7 +5,7 @@ import Yams
 
 /// The contract's own example responses, read from docs/api.openapi.yaml so these
 /// tests cannot drift from the spec.
-private func specExample(_ name: String) throws -> [String: Any] {
+func specExample(_ name: String) throws -> [String: Any] {
     let spec = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()  // PMGAPITests
         .deletingLastPathComponent()  // Tests
